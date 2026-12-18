@@ -20,6 +20,8 @@ const (
 	KindGitGraph  Kind = "gitGraph"
 	KindMindmap   Kind = "mindmap"
 	KindTimeline  Kind = "timeline"
+	KindInfo      Kind = "info"
+	KindPacket    Kind = "packet"
 )
 
 // DetectKind 读取源码首个有效行判定图表类型。
@@ -50,6 +52,10 @@ func DetectKind(src string) Kind {
 			return KindMindmap
 		case strings.HasPrefix(lower, "timeline"):
 			return KindTimeline
+		case lower == "info" || strings.HasPrefix(lower, "info ") || strings.HasPrefix(lower, "info\t"):
+			return KindInfo
+		case lower == "packet" || strings.HasPrefix(lower, "packet ") || strings.HasPrefix(lower, "packet-beta"):
+			return KindPacket
 		}
 		return KindFlowchart
 	}
@@ -67,13 +73,13 @@ func unsupportedChartName(src string) (string, bool) {
 		for _, prefix := range []string{
 			"journey",
 			"quadrantchart", "xychart", "sankey", "block-beta",
-			"packet-beta", "architecture", "architecture-beta",
+			"architecture", "architecture-beta",
 			"requirementdiagram", "kanban", "treemap", "treeview",
 			"zenuml", "radar", "radar-beta", "usecase", "venn",
 			"wardley", "ishikawa", "cynefin", "eventmodeling",
 			"agentflow", "railroad", "swimlanes",
 			"c4context", "c4container", "c4component",
-			"c4dynamic", "c4deployment", "info",
+			"c4dynamic", "c4deployment",
 		} {
 			if lower == prefix || strings.HasPrefix(lower, prefix+" ") || strings.HasPrefix(lower, prefix+"-") {
 				return strings.Fields(line)[0], true

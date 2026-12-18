@@ -94,6 +94,14 @@ func TestEngineKinds(t *testing.T) {
     2005 : YouTube
     2006 : Twitter
 `,
+		"info": `info showInfo
+`,
+		"packet": `packet
+    title TCP header
+    0-15: "Source port"
+    16-31: "Destination port"
+    32-63: "Sequence number"
+`,
 	}
 	dir := filepath.Join(os.TempDir(), "go-mermaid")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
