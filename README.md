@@ -14,7 +14,7 @@ dagre-d3-es 7.0.14 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 预览
 
-下面十张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）：
+下面十二张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）：
 
 | 流程图 | 时序图 |
 | :---: | :---: |
@@ -27,6 +27,8 @@ dagre-d3-es 7.0.14 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 | <img src="docs/images/gantt.png" width="470" alt="gantt chart"> | <img src="docs/images/gitgraph.png" width="430" alt="git graph"> |
 | **思维导图** | **时间线** |
 | <img src="docs/images/mindmap.png" width="470" alt="mindmap"> | <img src="docs/images/timeline.png" width="440" alt="timeline"> |
+| **信息图** | **数据包图** |
+| <img src="docs/images/info.png" width="250" alt="info"> | <img src="docs/images/packet.png" width="470" alt="packet"> |
 
 ## 为什么需要它
 
@@ -77,7 +79,7 @@ echo 'pie title Pets
   "Cats" : 2' | go run ./cmd/mermaid-svg -dark > pets.svg
 ```
 
-示例图源都在 [`examples/`](examples/)：flowchart、sequence、class、state、ER、pie、gantt、gitGraph、mindmap、timeline 各一份。
+示例图源都在 [`examples/`](examples/)：flowchart、sequence、class、state、ER、pie、gantt、gitGraph、mindmap、timeline、info、packet 各一份。
 
 ## 工作原理
 
@@ -122,7 +124,9 @@ SVG 字符串
 | Git 图 | `gitGraph` | ✅ | branch/checkout/merge/cherry-pick、tag |
 | 思维导图 | `mindmap` | ✅ | 缩进层级、plain/rect/rounded/circle/bang/cloud/hexagon 七种形状、左右均衡展开的树布局；`::icon`、`:::class` 解析但不渲染样式 |
 | 时间线 | `timeline` | ✅ | `section`、`period : event : event`、空事件与续行、`<br>` 换行、`DisableMulticolor` |
-| journey / quadrantChart / xychart / sankey / block / packet / architecture / requirement / kanban / C4 / info 等 | — | ❌ | 返回 `ErrUnsupportedChartType`（错误里带声明名） |
+| 信息图 | `info` | ✅ | `info` / `info showInfo`，版本信息卡片 |
+| 数据包图 | `packet` / `packet-beta` | ✅ | 位域字段与位号、`title`、`hideBits`、`bitOrder`、`bitsPerRow` 等配置 |
+| journey / quadrantChart / xychart / sankey / block / architecture / requirement / kanban / C4 等 | — | ❌ | 返回 `ErrUnsupportedChartType`（错误里带声明名） |
 
 ## API
 
@@ -205,20 +209,22 @@ MERMAID_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./gantt/ ./pie/
 MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ```
 
-`examples/` 里十个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）：
+`examples/` 里十二个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）：
 
 | 示例 | 时间 | 内存/次 | 分配/次 |
 | --- | --- | --- | --- |
-| gitgraph | 23 µs | 24 KB | 316 |
-| pie | 41 µs | 43 KB | 521 |
-| sequence | 45 µs | 41 KB | 489 |
-| gantt | 58 µs | 53 KB | 688 |
-| class | 132 µs | 142 KB | 2283 |
-| timeline | 161 µs | 129 KB | 1575 |
-| mindmap | 248 µs | 171 KB | 2415 |
-| er | 322 µs | 310 KB | 4686 |
-| flowchart | 471 µs | 427 KB | 6335 |
-| state | 540 µs | 512 KB | 7625 |
+| info | 10 µs | 9.7 KB | 103 |
+| gitgraph | 24 µs | 24 KB | 316 |
+| pie | 43 µs | 43 KB | 521 |
+| sequence | 47 µs | 41 KB | 489 |
+| gantt | 59 µs | 53 KB | 688 |
+| packet | 92 µs | 84 KB | 899 |
+| class | 136 µs | 142 KB | 2283 |
+| timeline | 162 µs | 129 KB | 1575 |
+| mindmap | 247 µs | 171 KB | 2415 |
+| er | 317 µs | 310 KB | 4686 |
+| flowchart | 544 µs | 427 KB | 6335 |
+| state | 553 µs | 512 KB | 7625 |
 
 （dagre 是最贵的部分：流程图与状态图要跑完整的去环/分层/排序/定位。）
 
@@ -234,6 +240,7 @@ MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ├── diagram/                             # 各族共享的模型与 frontmatter
 ├── flow/ sequence/ classdiagram/ statediagram/ erdiagram/ pie/ gantt/ gitgraph/
 ├── mindmap/ timeline/                   # 思维导图（树布局）与时间线
+├── info/ packet/                        # 版本信息卡片与位域数据包图
 ├── render/                              # SVG 构建器
 ├── text/                                # 字体加载、标签度量与估算器
 ├── internal/svgtest/                    # 测试专用：保守子集校验 + 光栅化出图
