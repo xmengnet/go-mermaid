@@ -14,7 +14,7 @@ dagre-d3-es 7.0.14 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 预览
 
-下面八张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）：
+下面十张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）：
 
 | 流程图 | 时序图 |
 | :---: | :---: |
@@ -25,6 +25,8 @@ dagre-d3-es 7.0.14 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 | <img src="docs/images/er.png" width="270" alt="ER diagram"> | <img src="docs/images/pie.png" width="330" alt="pie chart"> |
 | **甘特图** | **Git 图** |
 | <img src="docs/images/gantt.png" width="470" alt="gantt chart"> | <img src="docs/images/gitgraph.png" width="430" alt="git graph"> |
+| **思维导图** | **时间线** |
+| <img src="docs/images/mindmap.png" width="470" alt="mindmap"> | <img src="docs/images/timeline.png" width="440" alt="timeline"> |
 
 ## 为什么需要它
 
@@ -57,7 +59,7 @@ func main() {
 	svg, err := mermaid.Render("flowchart LR\n  A[Source] --> B[SVG]", mermaid.DefaultThemeOptions(false))
 	if err != nil {
 		if errors.Is(err, mermaid.ErrUnsupportedChartType) {
-			// 例如 mindmap：退回显示源码
+			// 例如 kanban：退回显示源码
 			return
 		}
 		panic(err)
@@ -75,7 +77,7 @@ echo 'pie title Pets
   "Cats" : 2' | go run ./cmd/mermaid-svg -dark > pets.svg
 ```
 
-示例图源都在 [`examples/`](examples/)：flowchart、sequence、class、state、ER、pie、gantt、gitGraph 各一份。
+示例图源都在 [`examples/`](examples/)：flowchart、sequence、class、state、ER、pie、gantt、gitGraph、mindmap、timeline 各一份。
 
 ## 工作原理
 
@@ -118,7 +120,9 @@ SVG 字符串
 | 饼图 | `pie` | ✅ | `showData`、标题 |
 | 甘特图 | `gantt` | ✅ | `dateFormat`、section、`after` 依赖、milestone、today 线 |
 | Git 图 | `gitGraph` | ✅ | branch/checkout/merge/cherry-pick、tag |
-| mindmap / timeline / journey / quadrantChart / xychart / sankey / block / packet / architecture / requirement / kanban / C4 / info 等 | — | ❌ | 返回 `ErrUnsupportedChartType`（错误里带声明名） |
+| 思维导图 | `mindmap` | ✅ | 缩进层级、plain/rect/rounded/circle/bang/cloud/hexagon 七种形状、左右均衡展开的树布局；`::icon`、`:::class` 解析但不渲染样式 |
+| 时间线 | `timeline` | ✅ | `section`、`period : event : event`、空事件与续行、`<br>` 换行、`DisableMulticolor` |
+| journey / quadrantChart / xychart / sankey / block / packet / architecture / requirement / kanban / C4 / info 等 | — | ❌ | 返回 `ErrUnsupportedChartType`（错误里带声明名） |
 
 ## API
 
@@ -179,6 +183,8 @@ type ThemeOptions struct {
 | 标签 HTML / markdown 字符串 | 不支持，按纯文本绘制 |
 | 数学公式标签（`$$…$$`） | 不支持 |
 | 图标节点、图片节点 | 不支持 |
+| 思维导图的 `::icon` / `:::class` | 解析进模型但不渲染（无图标字体、无 CSS 类语义） |
+| 时间线垂直布局（`timeline TD`） | 尚未移植，仍按横向时间轴绘制 |
 | 布局数值 | 对齐 dagre-d3-es 7.0.14 的坐标，和浏览器里跑的 mermaid.js 会有细微差别 |
 | 主题系统 | 只有一套中性调色板（浅/深），不实现 Mermaid 的 themeVariables 全集 |
 
@@ -192,25 +198,27 @@ CGO_ENABLED=0 go test -bench . -benchmem ./              # 基准（渲染 examp
 
 布局与渲染必须在**真实字体**和**估算器**两种度量下都通过 —— 前者是普通桌面，后者是裸容器/CI，两者都是真实存在的运行环境。
 
-渲染结果的校验与目测都由 `internal/svgtest` 完成，不依赖任何 GUI 框架：它用白名单严格解析 SVG（只接受本库承诺的保守子集，`filter`、`foreignObject`、`<style>`、`<image>`、`onclick` 之类一律拒绝），并只用 `golang.org/x/image` 的矢量栅格化与内置字体把 SVG 画成 PNG。测试里 46 处「渲染结果必须能通过子集解析」的断言，以及按需导出 PNG 目测走的都是它：
+渲染结果的校验与目测都由 `internal/svgtest` 完成，不依赖任何 GUI 框架：它用白名单严格解析 SVG（只接受本库承诺的保守子集，`filter`、`foreignObject`、`<style>`、`<image>`、`onclick` 之类一律拒绝），并只用 `golang.org/x/image` 的矢量栅格化与内置字体把 SVG 画成 PNG。测试里每个渲染用例都要求输出通过子集解析，按需导出 PNG 目测走的也是它：
 
 ```bash
 MERMAID_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./gantt/ ./pie/
 MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ```
 
-`examples/` 里八个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）：
+`examples/` 里十个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）：
 
 | 示例 | 时间 | 内存/次 | 分配/次 |
 | --- | --- | --- | --- |
-| gitgraph | 21 µs | 24 KB | 316 |
-| sequence | 44 µs | 41 KB | 489 |
-| pie | 36 µs | 43 KB | 521 |
-| gantt | 57 µs | 53 KB | 688 |
-| class | 137 µs | 142 KB | 2283 |
-| er | 307 µs | 310 KB | 4686 |
-| flowchart | 423 µs | 427 KB | 6335 |
-| state | 546 µs | 512 KB | 7625 |
+| gitgraph | 23 µs | 24 KB | 316 |
+| pie | 41 µs | 43 KB | 521 |
+| sequence | 45 µs | 41 KB | 489 |
+| gantt | 58 µs | 53 KB | 688 |
+| class | 132 µs | 142 KB | 2283 |
+| timeline | 161 µs | 129 KB | 1575 |
+| mindmap | 248 µs | 171 KB | 2415 |
+| er | 322 µs | 310 KB | 4686 |
+| flowchart | 471 µs | 427 KB | 6335 |
+| state | 540 µs | 512 KB | 7625 |
 
 （dagre 是最贵的部分：流程图与状态图要跑完整的去环/分层/排序/定位。）
 
@@ -225,6 +233,7 @@ MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ├── graph/                               # graphlib 移植（多层图容器）
 ├── diagram/                             # 各族共享的模型与 frontmatter
 ├── flow/ sequence/ classdiagram/ statediagram/ erdiagram/ pie/ gantt/ gitgraph/
+├── mindmap/ timeline/                   # 思维导图（树布局）与时间线
 ├── render/                              # SVG 构建器
 ├── text/                                # 字体加载、标签度量与估算器
 ├── internal/svgtest/                    # 测试专用：保守子集校验 + 光栅化出图
@@ -235,7 +244,7 @@ MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 
 ## 已知限制与后续
 
-- 没移植的图类型见上表；其中 mindmap / timeline 用户需求最多。
+- 没移植的图类型见上表（journey、quadrantChart、xychart、sankey 等）。
 - 目前只出 SVG；PNG 需要调用方自己光栅化（浏览器、`rsvg-convert` 或任意 SVG 光栅器）。
 - 模块 `go` 指令是 1.26，下游需要 Go ≥ 1.26；依赖只有 `golang.org/x/image`（间接 `x/text`、`x/sys`）。
 - API 尚未冻结：计划在主题与度量接口稳定后发 v1.0.0。
