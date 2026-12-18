@@ -14,7 +14,7 @@ dagre-d3-es 7.0.14 — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## 预览
 
-下面十二张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）：
+下面十二张图都是本库直接渲染 [`examples/`](examples/) 里的图源得到的（未经过任何 CSS 或人工修图）。全部 33 种示例（覆盖所有支持的图类型）见 [`examples/`](examples/) 与 [`docs/images/`](docs/images/)：
 
 | 流程图 | 时序图 |
 | :---: | :---: |
@@ -126,7 +126,28 @@ SVG 字符串
 | 时间线 | `timeline` | ✅ | `section`、`period : event : event`、空事件与续行、`<br>` 换行、`DisableMulticolor` |
 | 信息图 | `info` | ✅ | `info` / `info showInfo`，版本信息卡片 |
 | 数据包图 | `packet` / `packet-beta` | ✅ | 位域字段与位号、`title`、`hideBits`、`bitOrder`、`bitsPerRow` 等配置 |
-| journey / quadrantChart / xychart / sankey / block / architecture / requirement / kanban / C4 等 | — | ❌ | 返回 `ErrUnsupportedChartType`（错误里带声明名） |
+| 矩形树图 | `treemap` | ✅ | 层级数据 + 数值的 squarify 切片、`classDef` |
+| 目录树 | `treeView-beta` | ✅ | 缩进或盒线输入、目录/文件几何图标、`## 描述` |
+| 泳道图 | `swimlane-beta` | ✅ | 复用 flowchart 语法，顶层 subgraph 作泳道、跨泳道正交连线 |
+| 需求图 | `requirementDiagram` | ✅ | 六种需求块、element、七种关系、`direction`、样式 |
+| 看板 | `kanban` | ✅ | 列/卡片、`@{…}` 元数据（assigned/ticket/priority/icon…） |
+| 桑基图 | `sankey` / `sankey-beta` | ✅ | CSV 三元组、d3-sankey 布局、`showValues`、节点对齐 |
+| 雷达图 | `radar-beta` | ✅ | 轴/曲线、`min`/`max`/`ticks`/`graticule`/`showLegend` |
+| 块图 | `block` / `block-beta` | ✅ | `columns`、嵌套 block、14 种形状、边与 `classDef` |
+| 用户旅程 | `journey` | ✅ | `section`、任务/分值/责任人、分区色带 |
+| 象限图 | `quadrantChart` | ✅ | 轴标签、四象限、`point [x, y]`、`classDef` |
+| 韦恩图 | `venn-beta` | ✅ | set/union/text、交集标签、面积缩放 |
+| 鱼骨图 | `ishikawa` / `ishikawa-beta` | ✅ | 主骨/分支/原因分类、多行标签 |
+| Cynefin | `cynefin-beta` | ✅ | 四象限 + 混乱域、域间迁移 |
+| C4 | `C4Context` / `C4Container` / `C4Component` / `C4Dynamic` / `C4Deployment` | ✅ | 元素/边界/关系、`UpdateLayoutConfig`、样式覆盖 |
+| 架构图 | `architecture` / `architecture-beta` | ✅ | group/service/junction、端口箭头、`{group}` 边 |
+| 铁路图 | `railroad-beta` / `railroad-abnf-beta` / `railroad-ebnf-beta` / `railroad-peg-beta` | ✅ | sequence/choice/optional/repeat 等轨道图 |
+| Wardley 图 | `wardley-beta` | ✅ | anchor/component/evolve/link/pipeline/note |
+| 事件建模 | `eventmodeling` | ✅ | tf/rf 框、entity/data/note、泳道与关系 |
+| 用例图 | `usecase-beta` | ✅ | actor、用例、system boundary、include/extend/泛化 |
+| XY 图 | `xychart` / `xychart-beta` | ✅ | bar/line、数值与分类轴、水平/垂直、图例 |
+| Agent 流程图 | `agentflow` / `agentflow-beta` | ✅ | 15 种形状、容器/connector、三种边语义、样式 |
+| zenuml | — | ❌ | 不在上游 Mermaid 12.4.1 注册表（外部插件），返回 `ErrUnsupportedChartType` |
 
 ## API
 
@@ -209,22 +230,22 @@ MERMAID_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./gantt/ ./pie/
 MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ```
 
-`examples/` 里十二个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）：
+`examples/` 里 33 个文件的完整渲染耗时（AMD Ryzen 7 8745HS，linux/amd64，Go 1.27）。下表取十二个代表；最重的三个是 agentflow 3.3 ms、usecase 2.6 ms、architecture 2.0 ms（都是 dagre 复合布局 + 大量节点）：
 
 | 示例 | 时间 | 内存/次 | 分配/次 |
 | --- | --- | --- | --- |
-| info | 10 µs | 9.7 KB | 103 |
-| gitgraph | 24 µs | 24 KB | 316 |
-| pie | 43 µs | 43 KB | 521 |
+| info | 9.6 µs | 9.7 KB | 103 |
+| gitgraph | 26 µs | 24 KB | 316 |
+| pie | 40 µs | 43 KB | 521 |
 | sequence | 47 µs | 41 KB | 489 |
-| gantt | 59 µs | 53 KB | 688 |
-| packet | 92 µs | 84 KB | 899 |
-| class | 136 µs | 142 KB | 2283 |
-| timeline | 162 µs | 129 KB | 1575 |
-| mindmap | 247 µs | 171 KB | 2415 |
-| er | 317 µs | 310 KB | 4686 |
-| flowchart | 544 µs | 427 KB | 6335 |
-| state | 553 µs | 512 KB | 7625 |
+| gantt | 60 µs | 53 KB | 688 |
+| packet | 88 µs | 84 KB | 899 |
+| class | 143 µs | 142 KB | 2283 |
+| timeline | 169 µs | 129 KB | 1575 |
+| mindmap | 230 µs | 171 KB | 2415 |
+| er | 325 µs | 310 KB | 4686 |
+| flowchart | 466 µs | 427 KB | 6335 |
+| state | 547 µs | 512 KB | 7625 |
 
 （dagre 是最贵的部分：流程图与状态图要跑完整的去环/分层/排序/定位。）
 
@@ -239,8 +260,14 @@ MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 ├── graph/                               # graphlib 移植（多层图容器）
 ├── diagram/                             # 各族共享的模型与 frontmatter
 ├── flow/ sequence/ classdiagram/ statediagram/ erdiagram/ pie/ gantt/ gitgraph/
-├── mindmap/ timeline/                   # 思维导图（树布局）与时间线
-├── info/ packet/                        # 版本信息卡片与位域数据包图
+├── mindmap/ timeline/ info/ packet/     # 思维导图、时间线、信息图、数据包图
+├── treemap/ treeview/ swimlanes/        # 矩形树图、目录树、泳道图
+├── requirement/ kanban/ sankey/ radar/  # 需求图、看板、桑基图、雷达图
+├── block/ journey/ quadrant/            # 块图、用户旅程、象限图
+├── venn/ ishikawa/ cynefin/             # 韦恩图、鱼骨图、Cynefin
+├── c4/ architecture/ railroad/          # C4、架构图、铁路图
+├── wardley/ eventmodeling/ usecase/     # Wardley、事件建模、用例图
+├── xychart/ agentflow/                  # XY 图、Agent 流程图
 ├── render/                              # SVG 构建器
 ├── text/                                # 字体加载、标签度量与估算器
 ├── internal/svgtest/                    # 测试专用：保守子集校验 + 光栅化出图
@@ -251,7 +278,7 @@ MERMAID_SEQUENCE_PNG_DIR=/tmp/out CGO_ENABLED=0 go test ./sequence/
 
 ## 已知限制与后续
 
-- 没移植的图类型见上表（journey、quadrantChart、xychart、sankey 等）。
+- 上游 Mermaid 12.4.1 注册的图类型已全部支持；`zenuml` 是外部插件，仍返回 `ErrUnsupportedChartType`。各图族的语法子集与未移植项（图标字体、垂直时间线、富文本等）见各自包的 `doc.go`。
 - 目前只出 SVG；PNG 需要调用方自己光栅化（浏览器、`rsvg-convert` 或任意 SVG 光栅器）。
 - 模块 `go` 指令是 1.26，下游需要 Go ≥ 1.26；依赖只有 `golang.org/x/image`（间接 `x/text`、`x/sys`）。
 - API 尚未冻结：计划在主题与度量接口稳定后发 v1.0.0。
