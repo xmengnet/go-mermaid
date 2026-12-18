@@ -77,6 +77,23 @@ func TestEngineKinds(t *testing.T) {
     commit id: "hotfix"
     merge feature
 `,
+		"mindmap": `mindmap
+  root((Mindmap))
+    Origins
+      Long history
+      Popularisation
+    Research[Research]
+      On effectiveness
+      On features
+    Tools((Tools))
+`,
+		"timeline": `timeline
+    title History of Social Media Platform
+    2002 : LinkedIn
+    2004 : Facebook : Google
+    2005 : YouTube
+    2006 : Twitter
+`,
 	}
 	dir := filepath.Join(os.TempDir(), "go-mermaid")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -112,7 +129,7 @@ func TestEngineDarkTheme(t *testing.T) {
 }
 
 func TestEngineUnsupported(t *testing.T) {
-	_, err := Render("mindmap\n  root\n    child\n", DefaultThemeOptions(false))
+	_, err := Render("kanban\n  todo\n", DefaultThemeOptions(false))
 	if !errors.Is(err, ErrUnsupportedChartType) {
 		t.Fatalf("err = %v, want ErrUnsupportedChartType", err)
 	}

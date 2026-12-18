@@ -13,6 +13,8 @@ func TestDetectKind(t *testing.T) {
 		"pie\n \"a\" : 1":              KindPie,
 		"gantt\n title x":              KindGantt,
 		"gitGraph\n commit":            KindGitGraph,
+		"mindmap\n  root":              KindMindmap,
+		"timeline\n 2020 : x":          KindTimeline,
 		"":                             KindFlowchart,
 	}
 	for src, want := range cases {
@@ -33,13 +35,15 @@ func TestStripFrontmatter(t *testing.T) {
 }
 
 func TestUnsupportedChartName(t *testing.T) {
-	for _, src := range []string{"mindmap\n root", "timeline\n 2020 : x", "kanban\n todo"} {
+	for _, src := range []string{"kanban\n todo", "journey\n title x", "quadrantChart\n x-axis a --> b"} {
 		if _, ok := unsupportedChartName(src); !ok {
 			t.Errorf("%q should be unsupported", src)
 		}
 	}
-	if _, ok := unsupportedChartName("flowchart TD\n A-->B"); ok {
-		t.Error("flowchart must not be unsupported")
+	for _, src := range []string{"flowchart TD\n A-->B", "mindmap\n root", "timeline\n 2020 : x"} {
+		if _, ok := unsupportedChartName(src); ok {
+			t.Errorf("%q must not be unsupported", src)
+		}
 	}
 }
 

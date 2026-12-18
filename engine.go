@@ -8,10 +8,12 @@ import (
 	"github.com/xmengnet/go-mermaid/flow"
 	"github.com/xmengnet/go-mermaid/gantt"
 	"github.com/xmengnet/go-mermaid/gitgraph"
+	"github.com/xmengnet/go-mermaid/mindmap"
 	"github.com/xmengnet/go-mermaid/pie"
 	"github.com/xmengnet/go-mermaid/render"
 	"github.com/xmengnet/go-mermaid/sequence"
 	"github.com/xmengnet/go-mermaid/statediagram"
+	"github.com/xmengnet/go-mermaid/timeline"
 )
 
 // renderNew 是自研移植引擎：Mermaid 12.4.1 的解析器与渲染器、
@@ -82,6 +84,24 @@ func renderNew(body, title string, opt ThemeOptions) (string, error) {
 			d.Title = title
 		}
 		return gitgraph.Render(d, th)
+	case KindMindmap:
+		d, err := mindmap.Parse(body)
+		if err != nil {
+			return "", err
+		}
+		if title != "" {
+			d.Title = title
+		}
+		return mindmap.Render(d, th)
+	case KindTimeline:
+		d, err := timeline.Parse(body)
+		if err != nil {
+			return "", err
+		}
+		if title != "" {
+			d.Title = title
+		}
+		return timeline.Render(d, th)
 	}
 	if name, ok := unsupportedChartName(body); ok {
 		return "", fmt.Errorf("%w: %s", ErrUnsupportedChartType, name)
