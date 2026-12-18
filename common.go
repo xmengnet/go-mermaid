@@ -10,18 +10,39 @@ import (
 type Kind string
 
 const (
-	KindFlowchart Kind = "flowchart"
-	KindSequence  Kind = "sequenceDiagram"
-	KindClass     Kind = "classDiagram"
-	KindState     Kind = "stateDiagram"
-	KindER        Kind = "erDiagram"
-	KindPie       Kind = "pie"
-	KindGantt     Kind = "gantt"
-	KindGitGraph  Kind = "gitGraph"
-	KindMindmap   Kind = "mindmap"
-	KindTimeline  Kind = "timeline"
-	KindInfo      Kind = "info"
-	KindPacket    Kind = "packet"
+	KindFlowchart     Kind = "flowchart"
+	KindSequence      Kind = "sequenceDiagram"
+	KindClass         Kind = "classDiagram"
+	KindState         Kind = "stateDiagram"
+	KindER            Kind = "erDiagram"
+	KindPie           Kind = "pie"
+	KindGantt         Kind = "gantt"
+	KindGitGraph      Kind = "gitGraph"
+	KindMindmap       Kind = "mindmap"
+	KindTimeline      Kind = "timeline"
+	KindInfo          Kind = "info"
+	KindPacket        Kind = "packet"
+	KindTreemap       Kind = "treemap"
+	KindTreeView      Kind = "treeView"
+	KindSwimlanes     Kind = "swimlane"
+	KindRequirement   Kind = "requirementDiagram"
+	KindKanban        Kind = "kanban"
+	KindSankey        Kind = "sankey"
+	KindRadar         Kind = "radar"
+	KindBlock         Kind = "block"
+	KindJourney       Kind = "journey"
+	KindQuadrant      Kind = "quadrantChart"
+	KindVenn          Kind = "venn"
+	KindIshikawa      Kind = "ishikawa"
+	KindCynefin       Kind = "cynefin"
+	KindC4            Kind = "c4"
+	KindArchitecture  Kind = "architecture"
+	KindRailroad      Kind = "railroad"
+	KindWardley       Kind = "wardley"
+	KindEventModeling Kind = "eventmodeling"
+	KindUsecase       Kind = "usecase"
+	KindXYChart       Kind = "xychart"
+	KindAgentflow     Kind = "agentflow"
 )
 
 // DetectKind 读取源码首个有效行判定图表类型。
@@ -56,6 +77,51 @@ func DetectKind(src string) Kind {
 			return KindInfo
 		case lower == "packet" || strings.HasPrefix(lower, "packet ") || strings.HasPrefix(lower, "packet-beta"):
 			return KindPacket
+		case lower == "treemap" || strings.HasPrefix(lower, "treemap ") || strings.HasPrefix(lower, "treemap-beta"):
+			return KindTreemap
+		case lower == "treeview" || strings.HasPrefix(lower, "treeview ") || strings.HasPrefix(lower, "treeview-beta"):
+			return KindTreeView
+		case lower == "swimlane-beta" || strings.HasPrefix(lower, "swimlane-beta "):
+			return KindSwimlanes
+		case lower == "requirement" || strings.HasPrefix(lower, "requirement ") || strings.HasPrefix(lower, "requirementdiagram"):
+			return KindRequirement
+		case lower == "kanban" || strings.HasPrefix(lower, "kanban "):
+			return KindKanban
+		case lower == "sankey" || strings.HasPrefix(lower, "sankey ") || strings.HasPrefix(lower, "sankey-beta"):
+			return KindSankey
+		case lower == "radar" || strings.HasPrefix(lower, "radar ") || strings.HasPrefix(lower, "radar-beta"):
+			return KindRadar
+		case lower == "block" || strings.HasPrefix(lower, "block ") || strings.HasPrefix(lower, "block-beta"):
+			return KindBlock
+		case lower == "journey" || strings.HasPrefix(lower, "journey "):
+			return KindJourney
+		case lower == "quadrantchart" || strings.HasPrefix(lower, "quadrantchart "):
+			return KindQuadrant
+		case lower == "venn-beta" || strings.HasPrefix(lower, "venn-beta "):
+			return KindVenn
+		case lower == "ishikawa" || strings.HasPrefix(lower, "ishikawa ") || strings.HasPrefix(lower, "ishikawa-beta"):
+			return KindIshikawa
+		case lower == "cynefin-beta" || strings.HasPrefix(lower, "cynefin-beta ") || strings.HasPrefix(lower, "cynefin-beta:"):
+			return KindCynefin
+		case strings.HasPrefix(lower, "c4context") || strings.HasPrefix(lower, "c4container") ||
+			strings.HasPrefix(lower, "c4component") || strings.HasPrefix(lower, "c4dynamic") ||
+			strings.HasPrefix(lower, "c4deployment"):
+			return KindC4
+		case lower == "architecture" || strings.HasPrefix(lower, "architecture ") || strings.HasPrefix(lower, "architecture-beta"):
+			return KindArchitecture
+		case strings.HasPrefix(lower, "railroad-beta") || strings.HasPrefix(lower, "railroad-abnf-beta") ||
+			strings.HasPrefix(lower, "railroad-ebnf-beta") || strings.HasPrefix(lower, "railroad-peg-beta"):
+			return KindRailroad
+		case lower == "wardley-beta" || strings.HasPrefix(lower, "wardley-beta "):
+			return KindWardley
+		case lower == "eventmodeling" || strings.HasPrefix(lower, "eventmodeling "):
+			return KindEventModeling
+		case lower == "usecase-beta" || strings.HasPrefix(lower, "usecase-beta "):
+			return KindUsecase
+		case lower == "xychart" || strings.HasPrefix(lower, "xychart ") || strings.HasPrefix(lower, "xychart-beta"):
+			return KindXYChart
+		case lower == "agentflow" || strings.HasPrefix(lower, "agentflow ") || strings.HasPrefix(lower, "agentflow-beta"):
+			return KindAgentflow
 		}
 		return KindFlowchart
 	}
@@ -71,15 +137,8 @@ func unsupportedChartName(src string) (string, bool) {
 		}
 		lower := strings.ToLower(line)
 		for _, prefix := range []string{
-			"journey",
-			"quadrantchart", "xychart", "sankey", "block-beta",
-			"architecture", "architecture-beta",
-			"requirementdiagram", "kanban", "treemap", "treeview",
-			"zenuml", "radar", "radar-beta", "usecase", "venn",
-			"wardley", "ishikawa", "cynefin", "eventmodeling",
-			"agentflow", "railroad", "swimlanes",
-			"c4context", "c4container", "c4component",
-			"c4dynamic", "c4deployment",
+
+			"zenuml",
 		} {
 			if lower == prefix || strings.HasPrefix(lower, prefix+" ") || strings.HasPrefix(lower, prefix+"-") {
 				return strings.Fields(line)[0], true

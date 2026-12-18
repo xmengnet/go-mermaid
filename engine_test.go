@@ -102,6 +102,163 @@ func TestEngineKinds(t *testing.T) {
     16-31: "Destination port"
     32-63: "Sequence number"
 `,
+		"treemap": `treemap-beta
+"Renderer"
+    "Parse": 18
+    "Layout": 26
+"Support"
+    "Tests": 21
+`,
+		"treeview": `treeView-beta
+    src/
+        main.go
+        util.go
+    README.md
+`,
+		"requirement": `requirementDiagram
+    requirement test_req {
+        id: 1
+        text: the test text
+        risk: high
+        verifymethod: test
+    }
+    element test_entity {
+        type: simulation
+    }
+    test_entity - satisfies -> test_req
+`,
+		"kanban": `kanban
+    todo[Todo]
+        task1[Write docs]@{ assigned: "alice", priority: "High" }
+        task2[Add tests]
+    done[Done]
+        task3[Ship]
+`,
+		"sankey": `sankey-beta
+A,B,10
+B,C,5
+A,C,3
+`,
+		"radar": `radar-beta
+axis a["Speed"], b["Power"], c["Cost"]
+curve one["Model A"]{80, 60, 40}
+curve two["Model B"]{50, 90, 70}
+`,
+		"block": `block-beta
+columns 3
+a["Parse"] b["Layout"] c["Draw"]
+a --> b
+b --> c
+`,
+		"journey": `journey
+    title My working day
+    section Go to work
+      Make tea: 5: Me
+      Go upstairs: 3: Me
+    section Work
+      Do work: 1: Me, Cat
+`,
+		"quadrant": `quadrantChart
+    title Reach and engagement
+    x-axis Low Reach --> High Reach
+    y-axis Low Engagement --> High Engagement
+    quadrant-1 We should expand
+    quadrant-2 Need to promote
+    quadrant-3 Re-evaluate
+    quadrant-4 May be improved
+    Campaign A: [0.3, 0.6]
+    Campaign B: [0.45, 0.23]
+`,
+		"venn": `venn-beta
+    set A["Frontend"]
+    set B["Backend"]
+    union A,B["Full stack"]
+`,
+		"ishikawa": `ishikawa
+    Delivery delay
+        Requirements
+            Unclear scope
+        Testing
+            Late feedback
+`,
+		"cynefin": `cynefin-beta:
+    complex
+        "Probe"
+    complicated
+        "Analyze"
+    chaotic
+        "Act"
+    clear
+        "Sense"
+`,
+		"c4": `C4Context
+    title System Context
+    Person(user, "User", "Uses the system")
+    System(sys, "System", "Does the work")
+    Rel(user, sys, "Uses")
+`,
+		"architecture": `architecture-beta
+    group api(cloud)[API]
+    service db(database)[Database] in api
+    service server(server)[Server] in api
+    db:L -- R:server
+`,
+		"railroad": `railroad-beta
+title "Simple Expression"
+expression = sequence(
+    nonterminal("term"),
+    zeroOrMore(sequence(
+        choice(terminal("+"), terminal("-")),
+        nonterminal("term")
+    ))
+) ;
+term = choice(nonterminal("number"), terminal("x")) ;
+`,
+		"wardley": `wardley-beta
+title Tea shop
+anchor Business [0.95, 0.63]
+component Cup of Tea [0.79, 0.61]
+component Tea [0.63, 0.81]
+Business -> Cup of Tea
+Cup of Tea -> Tea
+`,
+		"eventmodeling": `eventmodeling
+tf 01 ui OrderUI
+tf 02 cmd Order.PlaceOrder { orderId: 42 }
+tf 03 evt Order.OrderPlaced
+tf 04 rmo Order.OrderList
+`,
+		"usecase": `usecase-beta
+actor User
+systemBoundary Shop["Shop"]
+  Browse("Browse")
+  Checkout("Checkout")
+end
+User --> Browse
+Browse ..> : include Checkout
+`,
+		"xychart": `xychart-beta
+    title "Sales"
+    x-axis [Jan, Feb, Mar]
+    y-axis "Revenue" 0 --> 100
+    bar [20, 50, 80]
+    line [10, 40, 70]
+`,
+		"agentflow": `agentflow
+a["Plan"] --> b["Execute"]
+b --> c{"Done?"}
+c -- yes --> d["Report"]
+c -- no --> b
+`,
+		"swimlanes": `swimlane-beta TD
+    subgraph Requester
+        A[Create request] --> B[Submit]
+    end
+    subgraph Approver
+        B --> C[Review]
+        C --> D[Approve]
+    end
+`,
 	}
 	dir := filepath.Join(os.TempDir(), "go-mermaid")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -137,7 +294,7 @@ func TestEngineDarkTheme(t *testing.T) {
 }
 
 func TestEngineUnsupported(t *testing.T) {
-	_, err := Render("kanban\n  todo\n", DefaultThemeOptions(false))
+	_, err := Render("zenuml\n  A->B\n", DefaultThemeOptions(false))
 	if !errors.Is(err, ErrUnsupportedChartType) {
 		t.Fatalf("err = %v, want ErrUnsupportedChartType", err)
 	}
