@@ -1,0 +1,25 @@
+---
+title: Purchase Approval
+---
+swimlane-beta LR
+  subgraph Requester
+    draft[Draft purchase request]
+    submit[Submit for approval]
+  end
+
+  subgraph Approver
+    review[Review request]
+    decide{Approve?}
+  end
+
+  subgraph Finance
+    budget[Check budget]
+    order[Issue purchase order]
+  end
+
+  draft --> submit
+  submit --> review
+  review --> decide
+  decide -- yes --> budget
+  decide -- no --> draft
+  budget --> order

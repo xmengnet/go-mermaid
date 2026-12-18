@@ -1,0 +1,36 @@
+requirementDiagram
+    requirement render_svg {
+        id: REQ-1
+        text: 渲染器只输出保守 SVG 子集
+        risk: high
+        verifymethod: test
+    }
+
+    functionalRequirement layout_dagre {
+        id: REQ-2
+        text: 布局复用 dagre 包
+        risk: medium
+        verifymethod: inspection
+    }
+
+    performanceRequirement cold_start {
+        id: REQ-3
+        text: 冷启动不超过 200ms
+        risk: low
+        verifymethod: demonstration
+    }
+
+    element svgtest {
+        type: 测试工具
+        docref: internal/svgtest
+    }
+
+    element dagre_pkg {
+        type: 布局引擎
+        docref: dagre
+    }
+
+    svgtest - verifies -> render_svg
+    dagre_pkg - satisfies -> layout_dagre
+    render_svg - contains -> cold_start
+    layout_dagre - traces -> render_svg

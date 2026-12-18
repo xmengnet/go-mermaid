@@ -1,0 +1,23 @@
+%% Cynefin framework: team practices across the five domains
+cynefin-beta
+title Team Practices
+accTitle: Cynefin framework for team practices
+accDescr: Five domains with the practices that live in each of them
+complex
+    "Retrospectives"
+    "Pair programming"
+complicated
+    "Code review"
+    "Architecture decisions"
+clear
+    "Deployment checklist"
+    "Runbook"
+chaotic
+    "Incident response"
+confusion
+    "New initiative"
+    "Unclear ownership"
+complex --> complicated : "Pattern emerges"
+complicated --> clear : "Best practice found"
+chaotic --> complex : "Stabilized"
+confusion --> chaotic : "Crisis detected"

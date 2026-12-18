@@ -1,0 +1,11 @@
+%% Venn diagram: team skills overlap
+venn-beta
+title Team Skill Overlap
+set frontend["Frontend"]:20
+set backend["Backend"]:16
+set design["Design"]:9
+union frontend,backend["Full stack"]
+union frontend,design["UI craft"]
+union backend,design["Systems"]
+union frontend,backend,design["Product"]
+text frontend,backend,design 3

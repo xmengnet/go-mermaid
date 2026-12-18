@@ -1,0 +1,17 @@
+block
+  columns 3
+  client["Web Client"]
+  gateway["API Gateway"]
+  auth["Auth Service"]
+  orders["Order Service"]
+  block:storage
+    columns 2
+    db[("Orders DB")]
+    cache[("Cache")]
+  end
+  client --> gateway
+  gateway --> auth
+  gateway --> orders
+  orders --> storage
+  classDef hot fill:#fdecea,stroke:#c0392b,color:#7b241c
+  class auth hot
