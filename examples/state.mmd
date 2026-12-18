@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Parsing
+    Parsing --> Layout : ast
+    Layout --> Drawing : geometry
+    Drawing --> [*] : svg
+    Parsing --> Failed : syntax error
+    Failed --> [*]

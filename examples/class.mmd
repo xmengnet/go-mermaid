@@ -1,0 +1,10 @@
+classDiagram
+    class Renderer {
+        +Render(src, theme) string
+        -layout() error
+    }
+    class Theme {
+        +bool Dark
+        +float64 FontSize
+    }
+    Renderer --> Theme : uses

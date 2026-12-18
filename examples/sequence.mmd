@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant U as User
+    participant S as Server
+    U->>S: POST /render
+    activate S
+    Note over S: parse, layout, draw
+    S-->>U: 200 image/svg+xml
+    deactivate S

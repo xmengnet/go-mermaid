@@ -1,0 +1,9 @@
+gantt
+    title Port timeline
+    dateFormat YYYY-MM-DD
+    section Parser
+    flowchart        :done, a1, 2026-01-01, 20d
+    sequence         :active, a2, after a1, 15d
+    section Layout
+    dagre            :b1, 2026-01-10, 30d
+    text metrics     :b2, after b1, 10d

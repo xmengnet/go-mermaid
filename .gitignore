@@ -1,0 +1,13 @@
+# build output
+/mermaid-svg
+/dist/
+
+# test scratch
+*.test
+*.out
+*.svg.tmp
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/

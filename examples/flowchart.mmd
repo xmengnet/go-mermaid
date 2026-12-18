@@ -1,0 +1,6 @@
+flowchart TD
+    A[Source] --> B{Parse}
+    B -- ok --> C[Layout]
+    B -- fail --> D[Return error]
+    C --> E[Emit SVG]
+    D --> F[Caller falls back to a code block]
