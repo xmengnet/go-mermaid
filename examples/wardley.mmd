@@ -1,0 +1,40 @@
+wardley-beta
+title Wardley map: Tea shop
+accTitle: Tea shop value chain
+accDescr: A small tea shop mapped from user need down to commodity power.
+
+size [900, 600]
+evolution Genesis -> Custom Built -> Product -> Commodity
+
+anchor Business [0.95, 0.63]
+anchor Public [0.95, 0.78]
+
+component Kettle [0.45, 0.57] (build)
+component Cup [0.55, 0.62] (buy)
+component Tea [0.63, 0.81] (market)
+component Water [0.38, 0.82]
+component Power [0.30, 0.89] (outsource)
+component Staff [0.72, 0.55] (inertia)
+
+pipeline Kettle {
+  component Campfire Kettle [0.35] label [-60, 35]
+  component Electric Kettle [0.53]
+  component Smart Kettle [0.72]
+}
+
+Business -> Kettle
+Business -> Cup
+Kettle -> Water
+Kettle -> Power
+Tea -> Cup
+Staff -> Kettle; operates
+
+evolve Kettle 0.62
+
+note "Critical decision point" [0.65, 0.55]
+annotations [0.10, 0.90]
+annotation 1,[0.60, 0.65] "Kettle is the core component"
+annotation 2,[0.30, 0.89] "Power is a commodity utility"
+
+accelerator "Cloud Native" [0.20, 0.85]
+deaccelerator "Legacy Data" [0.40, 0.35]

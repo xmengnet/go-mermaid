@@ -1,0 +1,56 @@
+---
+title: Coffee Website Team
+---
+%% Agentflow example: agents, flows, tools, connectors and the three edge kinds.
+%% Render with: go run ./cmd/mermaid-svg -in examples/agentflow.mmd
+agentflow TB
+  accTitle: Coffee website team
+  accDescr: A research, translation and design pipeline built from three agents.
+
+  %% A connector is an external system; tools point at it with connectorRef.
+  connector llm_api["LLM API"]
+  llm_api@{ protocol: "http", endpoint: "https://api.example.com/chat" }
+
+  %% Nodes declared in a global block stay at the top level.
+  global
+    brand["Nordic Brand Guide"]@{ shape: refdoc }
+  end
+
+  flow coffee_team["Coffee Team"]
+    city["city"]@{ shape: input, value: "Stockholm" }
+
+    flow researcher["Researcher"]
+      research_loc["research_location"]@{ shape: tool, params: "city :: String", returns: "String" }
+      write_copy["write_copy"]@{ shape: tool, connectorRef: "llm_api.chat", returns: "CoffeeCopy" }
+      city --> research_loc --> write_copy
+    end
+    researcher@{ model: "claude-sonnet-4-20250514", instruction: "Research the city and draft English copy." }
+
+    flow translator["Translator"]
+      translate_sv["translate_to_swedish"]@{ shape: tool, connectorRef: "llm_api.chat", returns: "BilingualPage" }
+    end
+
+    flow designer["Designer"]
+      gen_html["generate_html"]@{ shape: tool, connectorRef: "llm_api.chat", returns: "String" }
+      gen_html -.- brand
+    end
+
+    %% Containers can be edge endpoints too.
+    researcher --> translator --> designer
+  end
+
+  flow review["Review"]
+    check["Copy accurate?"]@{ shape: decision }
+    publish["Publish"]@{ shape: action }
+    fix["Revise copy"]@{ shape: task }
+    check -- yes --> publish
+    check -- no --> fix
+    fix --x check
+  end
+
+  coffee_team --> review
+
+  %% Explicit styles win over the theme palette; keep them theme-neutral.
+  style publish stroke:#2e7d32,stroke-width:3px
+  classDef hot stroke-dasharray:4 3
+  class fix hot

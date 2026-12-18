@@ -1,0 +1,23 @@
+usecase-beta
+direction LR
+actor Customer("Customer")
+actor Support("Support agent")
+actor Admin("Administrator")
+systemBoundary Storefront["Storefront"]@{ type: package }
+  Browse("Browse catalogue")
+  Checkout("Checkout")
+  ApplyCoupon[Apply coupon]
+end
+systemBoundary Fulfilment
+  Track("Track delivery")
+end
+Customer --> Browse
+Customer --> Checkout
+Customer --> Track
+Support --> Track
+Checkout ..> : include Browse
+ApplyCoupon ..> : extend Checkout
+Admin --|> Support
+note for Checkout "Needs a signed-in session"
+classDef critical stroke:#c0392b,stroke-width:2px
+class Checkout critical

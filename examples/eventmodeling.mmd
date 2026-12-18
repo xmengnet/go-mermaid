@@ -1,0 +1,19 @@
+eventmodeling
+title Order placement flow
+accTitle: Order placement flow
+accDescr: A command/event flow for placing an order.
+
+tf 01 ui OrderUI
+tf 02 cmd Order.PlaceOrder { orderId: 42 }
+tf 03 evt Order.OrderPlaced [[OrderPlacedData]]
+tf 04 rmo Order.OrderList
+tf 05 pcr Order.PaymentProcessor
+tf 06 evt Order.PaymentCaptured ->> 05
+tf 07 cmd Order.ShipOrder
+tf 08 evt Order.OrderShipped
+
+data OrderPlacedData
+{
+  orderId: 42
+  total: 19.99
+}

@@ -1,0 +1,25 @@
+architecture-beta
+    title Cloud Deployment
+
+    group edge(cloud)[Edge Network]
+    group app(cloud)[Application Tier]
+    group data(cloud)[Data Tier]
+
+    service cdn(internet)[CDN] in edge
+    service lb(server)[Load Balancer] in edge
+
+    service api(server)[API Server] in app
+    service worker(server)[Worker] in app
+    junction fanout in app
+
+    service cache(disk)[Cache] in data
+    service db(database)[Primary DB] in data
+    service replica(database)[Replica] in data
+
+    cdn:R --> L:lb
+    lb:R --> L:api
+    api:R --> L:fanout
+    fanout:R --> L:worker
+    fanout:B --> T:cache
+    api:B -[reads]- T:db
+    db:R --> L:replica
